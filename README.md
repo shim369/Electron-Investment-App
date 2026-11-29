@@ -1,22 +1,31 @@
-# electron-investment
+# Electron Investment Tracker
 
-An Electron application with React and TypeScript
+**English** | [日本語](README.ja.md)
 
-## Recommended IDE Setup
+A desktop app for tracking a stock portfolio, built with Electron, React and TypeScript.
+It fetches current prices from Alpha Vantage, shows profit and loss, and lists the latest investment news from NewsAPI.
 
-- [VSCode](https://code.visualstudio.com/) + [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) + [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode)
+| | Stack |
+|---|---|
+| Desktop | Electron 33 / electron-vite / electron-builder |
+| UI | React 18 / React Router 6 / TypeScript / Bootstrap 5 |
+| Charts and PDF | Chart.js (react-chartjs-2) / jsPDF + jspdf-autotable |
+| APIs | Alpha Vantage (stock prices) / NewsAPI (news) |
 
-## Project Setup
+## Features
 
-### Install
+- **Portfolio table**: stock name, purchase price, current price, target price, quantity, purchase date and profit/loss
+- **Price updates**: current prices are fetched from Alpha Vantage every minute, or on demand
+- **Target price alert**: an alert is shown when a stock reaches its target price
+- **Monthly profit chart**: a line chart of profit grouped by purchase month
+- **PDF export**: save the portfolio table as a PDF
+- **Investment news**: the latest articles about investment and the stock market
+- Holdings are saved in `localStorage`
 
-```bash
-$ npm install
-```
+## Getting started
 
 ### API keys
 
-The app uses [Alpha Vantage](https://www.alphavantage.co/) for stock prices and [NewsAPI](https://newsapi.org/) for investment news.
 Copy `.env.example` to `.env` and set your own keys. `.env` is ignored by git.
 
 ```bash
@@ -26,21 +35,17 @@ RENDERER_VITE_NEWS_API_KEY=your-newsapi-key
 
 The keys are bundled into the renderer at build time, so do not ship a build with keys you need to keep private.
 
-### Development
+### Run
 
 ```bash
-$ npm run dev
+npm install
+npm run dev
 ```
 
 ### Build
 
 ```bash
-# For windows
-$ npm run build:win
-
-# For macOS
-$ npm run build:mac
-
-# For Linux
-$ npm run build:linux
+npm run build:win     # Windows
+npm run build:mac     # macOS
+npm run build:linux   # Linux
 ```
