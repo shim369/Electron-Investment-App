@@ -41,7 +41,7 @@ const Home: React.FC<Props> = ({ initialInvestments = [] }) => {
   const [news, setNews] = useState<Article[]>([])
 
   const fetchCurrentPrices = async () => {
-    const apiKey = import.meta.env.REACT_APP_ALPHA_VANTAGE_API_KEY
+    const apiKey = import.meta.env.RENDERER_VITE_ALPHA_VANTAGE_API_KEY
     const updatedInvestments = await Promise.all(
       investments.map(async (investment) => {
         try {
@@ -190,7 +190,7 @@ const Home: React.FC<Props> = ({ initialInvestments = [] }) => {
         const response = await axios.get('https://newsapi.org/v2/everything', {
           params: {
             q: 'investment OR stock market',
-            apiKey: 'YOUR_NEWS_API_KEY',
+            apiKey: import.meta.env.RENDERER_VITE_NEWS_API_KEY,
             language: 'en',
             sortBy: 'publishedAt'
           }

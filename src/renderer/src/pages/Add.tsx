@@ -20,7 +20,7 @@ const Add: React.FC<AddProps> = ({ investments, setInvestments }) => {
 
   const fetchCurrentPrice = async () => {
     try {
-      const apiKey = import.meta.env.REACT_APP_ALPHA_VANTAGE_API_KEY
+      const apiKey = import.meta.env.RENDERER_VITE_ALPHA_VANTAGE_API_KEY
       const response = await axios.get(
         `https://www.alphavantage.co/query?function=TIME_SERIES_INTRADAY&symbol=${newInvestment.name}&interval=5min&apikey=${apiKey}`
       )
