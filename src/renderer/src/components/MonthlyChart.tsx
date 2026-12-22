@@ -11,22 +11,38 @@ const tick = (v: number): string =>
   '$' +
   (Math.abs(v) >= 1000 ? `${+(Math.abs(v) / 1000).toFixed(1)}k` : +Math.abs(v).toFixed(2))
 
+interface TipProps {
+  x: number
+  y: number
+  width: number
+  total: number
+  names: string[]
+}
+
+/** The tooltip, centred on x and kept inside the chart once its width is known. */
+function Tip({ x, y, width, total, names }: TipProps): ReactElement {
+  const ref = useRef<HTMLDivElement>(null)
+  const text = names.join(', ')
+  useLayoutEffect(() => {
+    const node = ref.current
+    if (!node) return
+    const half = node.offsetWidth / 2
+    node.style.left = `${Math.min(width - half, Math.max(half, x))}px`
+    node.style.top = `${y}px`
+  }, [x, y, width, total, text])
+  return (
+    <div className="tip" ref={ref}>
+      <strong>{signed(total)}</strong>
+      {text}
+    </div>
+  )
+}
+
 export default function MonthlyChart({ items }: { items: Investment[] }): ReactElement {
   const box = useRef<HTMLDivElement>(null)
   const { width: w, height: h } = useSize(box)
   const data = useMemo(() => monthlyData(items), [items])
   const [hover, setHover] = useState<number | null>(null)
-  const tip = useRef<HTMLDivElement>(null)
-  const tipAt = useRef({ x: 0, y: 0 })
-
-  // Place the tooltip once it has its text, keeping it inside the chart.
-  useLayoutEffect(() => {
-    const node = tip.current
-    if (!node || node.hidden) return
-    const half = node.offsetWidth / 2
-    node.style.left = `${Math.min(w - half, Math.max(half, tipAt.current.x))}px`
-    node.style.top = `${tipAt.current.y}px`
-  })
 
   if (!data.length) {
     return (
@@ -62,9 +78,6 @@ export default function MonthlyChart({ items }: { items: Investment[] }): ReactE
   }
 
   const hovered = hover === null ? null : (data[hover] ?? null)
-  if (hover !== null && hovered) {
-    tipAt.current = { x: PAD.left + slot * (hover + 0.5), y: y(Math.min(0, hovered.total)) + 8 }
-  }
 
   return (
     <div className="chart" ref={box}>
@@ -133,14 +146,15 @@ export default function MonthlyChart({ items }: { items: Investment[] }): ReactE
           ) : null
         )}
       </svg>
-      <div className="tip" ref={tip} hidden={!hovered}>
-        {hovered && (
-          <>
-            <strong>{signed(hovered.total)}</strong>
-            {hovered.names.join(', ')}
-          </>
-        )}
-      </div>
+      {hover !== null && hovered && (
+        <Tip
+          x={PAD.left + slot * (hover + 0.5)}
+          y={y(Math.min(0, hovered.total)) + 8}
+          width={w}
+          total={hovered.total}
+          names={hovered.names}
+        />
+      )}
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ChangeEvent,
@@ -25,6 +26,20 @@ const ORDER: Field[] = [
   'purchaseDate'
 ]
 
+const focus = (field: Field): void => document.getElementById(field)?.focus()
+
+function toInvestment(id: string, values: Values): Investment {
+  return {
+    id,
+    name: values.name.trim().toUpperCase(),
+    purchasePrice: Number(values.purchasePrice),
+    currentPrice: Number(values.currentPrice),
+    targetPrice: Number(values.targetPrice) || undefined,
+    amount: Number(values.amount),
+    purchaseDate: values.purchaseDate
+  }
+}
+
 interface Props {
   onDraft: (draft: Investment | null) => void
   onAdd: (item: Investment) => void
@@ -33,7 +48,7 @@ interface Props {
 
 export default function AddForm({ onDraft, onAdd, onCancel }: Props): ReactElement {
   // The preview tile and the added holding share this id, so the tile stays in place.
-  const id = useRef(crypto.randomUUID())
+  const [id] = useState(() => crypto.randomUUID())
   const [values, setValues] = useState<Values>(() => ({
     name: '',
     currentPrice: '',
@@ -45,29 +60,16 @@ export default function AddForm({ onDraft, onAdd, onCancel }: Props): ReactEleme
   const [errors, setErrors] = useState<Errors>({})
   const [fetching, setFetching] = useState(false)
   const priceRequest = useRef(0)
-  const inputs = useRef<Partial<Record<Field, HTMLInputElement | null>>>({})
 
-  const read = (): Investment => ({
-    id: id.current,
-    name: values.name.trim().toUpperCase(),
-    purchasePrice: Number(values.purchasePrice),
-    currentPrice: Number(values.currentPrice),
-    targetPrice: Number(values.targetPrice) || undefined,
-    amount: Number(values.amount),
-    purchaseDate: values.purchaseDate
-  })
+  const item = useMemo(() => toInvestment(id, values), [id, values])
 
+  // Show the holding as a preview tile once it has everything a tile needs.
   useEffect(() => {
-    const d = read()
-    onDraft(d.name && d.purchasePrice > 0 && d.currentPrice > 0 && d.amount > 0 ? d : null)
-  }, [values])
+    const ready = item.name && item.purchasePrice > 0 && item.currentPrice > 0 && item.amount > 0
+    onDraft(ready ? item : null)
+  }, [item, onDraft])
 
-  useEffect(() => {
-    inputs.current.name?.focus()
-    return (): void => {
-      priceRequest.current++ // a late price must not land after the form closes
-    }
-  }, [])
+  useEffect(() => focus('name'), [])
 
   const setError = (field: Field, message?: string): void =>
     setErrors((e) => ({ ...e, [field]: message }))
@@ -90,12 +92,12 @@ export default function AddForm({ onDraft, onAdd, onCancel }: Props): ReactEleme
     const name = values.name.trim().toUpperCase()
     if (!name) {
       setError('name', 'Enter a stock name, such as AAPL.')
-      inputs.current.name?.focus()
+      focus('name')
       return
     }
     if (!isSymbol(name)) {
       setError('name', priceError('invalid-symbol', name))
-      inputs.current.name?.focus()
+      focus('name')
       return
     }
     setError('name')
@@ -119,7 +121,6 @@ export default function AddForm({ onDraft, onAdd, onCancel }: Props): ReactEleme
 
   const submit = (e: FormEvent): void => {
     e.preventDefault()
-    const item = read()
     const found: Errors = {}
     if (!item.name) found.name = 'Enter a stock name, such as AAPL.'
     else if (!isSymbol(item.name)) found.name = priceError('invalid-symbol', item.name)
@@ -134,7 +135,7 @@ export default function AddForm({ onDraft, onAdd, onCancel }: Props): ReactEleme
     setErrors(found)
     const invalid = ORDER.find((f) => found[f])
     if (invalid) {
-      inputs.current[invalid]?.focus()
+      focus(invalid)
       return
     }
     onAdd(item)
@@ -155,10 +156,6 @@ export default function AddForm({ onDraft, onAdd, onCancel }: Props): ReactEleme
     id: name,
     name,
     value: values[name],
-    onChange: change,
-    ref: (node: HTMLInputElement | null): void => {
-      inputs.current[name] = node
-    },
     'aria-describedby': `${name}Error`,
     'aria-invalid': errors[name] ? true : undefined
   })
@@ -177,6 +174,7 @@ export default function AddForm({ onDraft, onAdd, onCancel }: Props): ReactEleme
         <div className="field__row">
           <input
             {...field('name')}
+            onChange={change}
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
@@ -191,7 +189,12 @@ export default function AddForm({ onDraft, onAdd, onCancel }: Props): ReactEleme
       </div>
       <div className="field">
         <label htmlFor="currentPrice">Current price</label>
-        <input {...field('currentPrice')} readOnly placeholder="Filled in by Get price" />
+        <input
+          {...field('currentPrice')}
+          onChange={change}
+          readOnly
+          placeholder="Filled in by Get price"
+        />
         {error('currentPrice')}
       </div>
       <div className="form__pair">
@@ -199,6 +202,7 @@ export default function AddForm({ onDraft, onAdd, onCancel }: Props): ReactEleme
           <label htmlFor="purchasePrice">Purchase price</label>
           <input
             {...field('purchasePrice')}
+            onChange={change}
             type="number"
             min="0"
             step="0.01"
@@ -208,17 +212,31 @@ export default function AddForm({ onDraft, onAdd, onCancel }: Props): ReactEleme
         </div>
         <div className="field">
           <label htmlFor="targetPrice">Target price (optional)</label>
-          <input {...field('targetPrice')} type="number" min="0" step="0.01" inputMode="decimal" />
+          <input
+            {...field('targetPrice')}
+            onChange={change}
+            type="number"
+            min="0"
+            step="0.01"
+            inputMode="decimal"
+          />
           {error('targetPrice')}
         </div>
         <div className="field">
           <label htmlFor="amount">Quantity</label>
-          <input {...field('amount')} type="number" min="0" step="any" inputMode="decimal" />
+          <input
+            {...field('amount')}
+            onChange={change}
+            type="number"
+            min="0"
+            step="any"
+            inputMode="decimal"
+          />
           {error('amount')}
         </div>
         <div className="field">
           <label htmlFor="purchaseDate">Purchase date</label>
-          <input {...field('purchaseDate')} type="date" max={today()} />
+          <input {...field('purchaseDate')} onChange={change} type="date" max={today()} />
           {error('purchaseDate')}
         </div>
       </div>

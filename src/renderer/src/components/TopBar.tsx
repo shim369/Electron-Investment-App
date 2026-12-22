@@ -12,37 +12,32 @@ interface Props {
   onAdd: () => void
 }
 
-export default function TopBar(props: Props): ReactElement {
+export default function TopBar({
+  status,
+  table,
+  updating,
+  exporting,
+  addButtonRef,
+  onToggleView,
+  onUpdatePrices,
+  onExportPdf,
+  onAdd
+}: Props): ReactElement {
   return (
     <header className="topbar">
       <h1 className="topbar__title">Investment Tracker</h1>
-      <p className="topbar__status">{props.status}</p>
+      <p className="topbar__status">{status}</p>
       <div className="topbar__actions">
-        <button type="button" className="btn" onClick={props.onToggleView}>
-          {props.table ? 'Mosaic view' : 'Table view'}
+        <button type="button" className="btn" onClick={onToggleView}>
+          {table ? 'Mosaic view' : 'Table view'}
         </button>
-        <button
-          type="button"
-          className="btn"
-          onClick={props.onUpdatePrices}
-          disabled={props.updating}
-        >
+        <button type="button" className="btn" onClick={onUpdatePrices} disabled={updating}>
           Update prices
         </button>
-        <button
-          type="button"
-          className="btn"
-          onClick={props.onExportPdf}
-          disabled={props.exporting}
-        >
+        <button type="button" className="btn" onClick={onExportPdf} disabled={exporting}>
           Export PDF
         </button>
-        <button
-          type="button"
-          className="btn btn--primary"
-          ref={props.addButtonRef}
-          onClick={props.onAdd}
-        >
+        <button type="button" className="btn btn--primary" ref={addButtonRef} onClick={onAdd}>
           Add investment
         </button>
       </div>

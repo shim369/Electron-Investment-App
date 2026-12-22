@@ -40,8 +40,11 @@ export default function App(): ReactElement {
   }, [])
 
   // ---------- Prices ----------
+  // The latest holdings, for the timer's updates.
   const itemsRef = useRef(items)
-  itemsRef.current = items
+  useEffect(() => {
+    itemsRef.current = items
+  }, [items])
   const busy = useRef(false)
   const lastUpdateFailed = useRef(false)
 
