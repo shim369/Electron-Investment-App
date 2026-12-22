@@ -1,8 +1,9 @@
-import { app, shell, BrowserWindow, session } from 'electron'
+import { app, shell, BrowserWindow, session, ipcMain, type IpcMainInvokeEvent } from 'electron'
 import { join } from 'path'
 import { pathToFileURL } from 'url'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { getNews, getQuote } from './market'
 
 const rendererDevUrl = is.dev ? process.env['ELECTRON_RENDERER_URL'] : undefined
 const rendererFile = join(__dirname, '../renderer/index.html')
@@ -19,6 +20,22 @@ function isAppUrl(url: string): boolean {
   } catch {
     return false
   }
+}
+
+// IPC is answered only for the app's own page in an app window, never for other frames.
+function fromApp(event: IpcMainInvokeEvent): boolean {
+  const frame = event.senderFrame
+  return Boolean(frame && frame === event.sender.mainFrame && isAppUrl(frame.url))
+}
+
+function handle<T>(
+  channel: string,
+  listener: (event: IpcMainInvokeEvent, ...args: unknown[]) => Promise<T>
+): void {
+  ipcMain.handle(channel, (event, ...args) => {
+    if (!fromApp(event)) throw new Error('Blocked IPC from an unexpected sender')
+    return listener(event, ...args)
+  })
 }
 
 // Links leave the app only as https pages in the default browser.
@@ -90,6 +107,9 @@ app.whenReady().then(() => {
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
   })
+
+  handle('quote:get', (_, symbol) => getQuote(symbol))
+  handle('news:get', () => getNews())
 
   createWindow()
 

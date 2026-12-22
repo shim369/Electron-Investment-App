@@ -1,7 +1,11 @@
-import { contextBridge } from 'electron'
+import { contextBridge, ipcRenderer } from 'electron'
+import type { AppApi } from '../shared/api'
 
 // Only named, purpose-built functions reach the page. The page gets no
 // ipcRenderer, Node or Electron objects.
-const api = {}
+const api: AppApi = {
+  getQuote: (symbol) => ipcRenderer.invoke('quote:get', String(symbol)),
+  getNews: () => ipcRenderer.invoke('news:get')
+}
 
 contextBridge.exposeInMainWorld('api', api)

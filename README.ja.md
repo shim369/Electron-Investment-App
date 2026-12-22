@@ -29,11 +29,14 @@ Alpha Vantage から現在の株価を取得して損益を表示し、NewsAPI �
 `.env.example` を `.env` にコピーし、自分のキーを書きます。`.env` は git の管理対象外です。
 
 ```bash
-RENDERER_VITE_ALPHA_VANTAGE_API_KEY=your-alpha-vantage-api-key
-RENDERER_VITE_NEWS_API_KEY=your-newsapi-key
+MAIN_VITE_ALPHA_VANTAGE_API_KEY=your-alpha-vantage-api-key
+MAIN_VITE_NEWS_API_KEY=your-newsapi-key
 ```
 
-キーはビルド時にアプリへ埋め込まれます。公開したくないキーを入れたままビルドを配布しないでください。
+キーはメインプロセスだけで使います。画面は IPC でメインプロセスに株価とニュースを頼むので、画面からキーは見えません。
+ただしキーはビルド時にメインプロセスのコードへ埋め込まれます。公開したくないキーを入れたままビルドを配布しないでください。
+
+以前の `RENDERER_VITE_` という名前で `.env` を書いている場合は、`MAIN_VITE_` に変えてください。
 
 ### 実行
 

@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useMemo, useRef } from 'react'
 import { Investment } from '@renderer/types/investment'
-import { Article } from '@renderer/types/article'
+import type { NewsArticle } from '../../../shared/api'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import { Line as ChartLine } from 'react-chartjs-2'
 import {
@@ -17,7 +17,6 @@ import {
 import formatDate from '../utils/formatDate'
 import jsPDF from 'jspdf'
 import html2canvas from 'html2canvas'
-import axios from 'axios'
 
 ChartJS.register(
   CategoryScale,
@@ -38,28 +37,17 @@ const Home: React.FC<Props> = ({ initialInvestments = [] }) => {
   const [investments, setInvestments] = useState<Investment[]>(initialInvestments)
   const printRef = useRef<HTMLDivElement>(null)
   const chartRef = useRef<ChartJS<'line'> | null>(null)
-  const [news, setNews] = useState<Article[]>([])
+  const [news, setNews] = useState<NewsArticle[]>([])
 
   const fetchCurrentPrices = async () => {
-    const apiKey = import.meta.env.RENDERER_VITE_ALPHA_VANTAGE_API_KEY
     const updatedInvestments = await Promise.all(
       investments.map(async (investment) => {
-        try {
-          const response = await axios.get(
-            `https://www.alphavantage.co/query?function=TIME_SERIES_INTRADAY&symbol=${investment.name}&interval=5min&apikey=${apiKey}`
-          )
-          const timeSeries = response.data['Time Series (5min)']
-          const latestTimestamp = Object.keys(timeSeries)[0]
-          const latestPrice = parseFloat(timeSeries[latestTimestamp]['4. close'])
-
-          return {
-            ...investment,
-            currentPrice: latestPrice
-          }
-        } catch (error) {
-          console.error(`Error updating price for ${investment.name}:`, error)
+        const result = await window.api.getQuote(investment.name)
+        if (!result.ok) {
+          console.error(`Error updating price for ${investment.name}:`, result.error)
           return investment
         }
+        return { ...investment, currentPrice: result.value }
       })
     )
     setInvestments(updatedInvestments)
@@ -186,19 +174,9 @@ const Home: React.FC<Props> = ({ initialInvestments = [] }) => {
 
   useEffect(() => {
     const fetchNews = async () => {
-      try {
-        const response = await axios.get('https://newsapi.org/v2/everything', {
-          params: {
-            q: 'investment OR stock market',
-            apiKey: import.meta.env.RENDERER_VITE_NEWS_API_KEY,
-            language: 'en',
-            sortBy: 'publishedAt'
-          }
-        })
-        setNews(response.data.articles)
-      } catch (error) {
-        console.error('Error fetching news:', error)
-      }
+      const result = await window.api.getNews()
+      if (result.ok) setNews(result.value)
+      else console.error('Error fetching news:', result.error)
     }
 
     fetchNews()
@@ -268,7 +246,6 @@ const Home: React.FC<Props> = ({ initialInvestments = [] }) => {
               >
                 <h3>{article.title}</h3>
               </a>
-              <p className="mb-1 text-muted">{article.description}</p>
               <small className="text-muted">{new Date(article.publishedAt).toLocaleString()}</small>
             </li>
           ))}

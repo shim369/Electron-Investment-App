@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { Investment } from '@renderer/types/investment'
 import { useNavigate } from 'react-router-dom'
-import axios from 'axios'
 
 interface AddProps {
   investments: Investment[]
@@ -19,22 +18,15 @@ const Add: React.FC<AddProps> = ({ investments, setInvestments }) => {
   const navigate = useNavigate()
 
   const fetchCurrentPrice = async () => {
-    try {
-      const apiKey = import.meta.env.RENDERER_VITE_ALPHA_VANTAGE_API_KEY
-      const response = await axios.get(
-        `https://www.alphavantage.co/query?function=TIME_SERIES_INTRADAY&symbol=${newInvestment.name}&interval=5min&apikey=${apiKey}`
-      )
-      const timeSeries = response.data['Time Series (5min)']
-      const latestTimestamp = Object.keys(timeSeries)[0]
-      const latestPrice = parseFloat(timeSeries[latestTimestamp]['4. close'])
-
-      setNewInvestment((prev) => ({
-        ...prev,
-        currentPrice: latestPrice
-      }))
-    } catch (error) {
-      console.error('Error fetching current price:', error)
+    const result = await window.api.getQuote(newInvestment.name)
+    if (!result.ok) {
+      console.error('Error fetching current price:', result.error)
+      return
     }
+    setNewInvestment((prev) => ({
+      ...prev,
+      currentPrice: result.value
+    }))
   }
 
   const handleAddInvestment = () => {

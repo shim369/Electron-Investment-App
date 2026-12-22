@@ -29,11 +29,14 @@ It fetches current prices from Alpha Vantage, shows profit and loss, and lists t
 Copy `.env.example` to `.env` and set your own keys. `.env` is ignored by git.
 
 ```bash
-RENDERER_VITE_ALPHA_VANTAGE_API_KEY=your-alpha-vantage-api-key
-RENDERER_VITE_NEWS_API_KEY=your-newsapi-key
+MAIN_VITE_ALPHA_VANTAGE_API_KEY=your-alpha-vantage-api-key
+MAIN_VITE_NEWS_API_KEY=your-newsapi-key
 ```
 
-The keys are bundled into the renderer at build time, so do not ship a build with keys you need to keep private.
+The keys are used only in the main process. The page asks the main process for prices and news through IPC and never sees the keys.
+They are still built into the app's main process code, so do not ship a build with keys you need to keep private.
+
+If your `.env` still uses the old `RENDERER_VITE_` names, rename them to `MAIN_VITE_`.
 
 ### Run
 
