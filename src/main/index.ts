@@ -4,6 +4,7 @@ import { pathToFileURL } from 'url'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { getNews, getQuote } from './market'
+import { exportPdf } from './pdf'
 
 const rendererDevUrl = is.dev ? process.env['ELECTRON_RENDERER_URL'] : undefined
 const rendererFile = join(__dirname, '../renderer/index.html')
@@ -110,6 +111,7 @@ app.whenReady().then(() => {
 
   handle('quote:get', (_, symbol) => getQuote(symbol))
   handle('news:get', () => getNews())
+  handle('pdf:export', (event) => exportPdf(event.sender))
 
   createWindow()
 

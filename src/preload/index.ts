@@ -5,7 +5,8 @@ import type { AppApi } from '../shared/api'
 // ipcRenderer, Node or Electron objects.
 const api: AppApi = {
   getQuote: (symbol) => ipcRenderer.invoke('quote:get', String(symbol)),
-  getNews: () => ipcRenderer.invoke('news:get')
+  getNews: () => ipcRenderer.invoke('news:get'),
+  exportPdf: () => ipcRenderer.invoke('pdf:export')
 }
 
 contextBridge.exposeInMainWorld('api', api)

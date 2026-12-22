@@ -15,8 +15,6 @@ import {
   Filler
 } from 'chart.js'
 import formatDate from '../utils/formatDate'
-import jsPDF from 'jspdf'
-import html2canvas from 'html2canvas'
 
 ChartJS.register(
   CategoryScale,
@@ -35,7 +33,6 @@ interface Props {
 
 const Home: React.FC<Props> = ({ initialInvestments = [] }) => {
   const [investments, setInvestments] = useState<Investment[]>(initialInvestments)
-  const printRef = useRef<HTMLDivElement>(null)
   const chartRef = useRef<ChartJS<'line'> | null>(null)
   const [news, setNews] = useState<NewsArticle[]>([])
 
@@ -151,25 +148,8 @@ const Home: React.FC<Props> = ({ initialInvestments = [] }) => {
   }
 
   const handlePrint = async () => {
-    const doc = new jsPDF({
-      orientation: 'portrait',
-      unit: 'mm',
-      format: 'a4',
-      putOnlyUsedFonts: true
-    })
-
-    if (printRef.current) {
-      const canvas = await html2canvas(printRef.current, { scale: 2, useCORS: true })
-      const containerImage = canvas.toDataURL('image/png')
-
-      const imgWidth = 190
-      const imgHeight = (canvas.height * imgWidth) / canvas.width
-      doc.addImage(containerImage, 'PNG', 10, 30, imgWidth, imgHeight)
-    } else {
-      console.error('Print reference is null')
-    }
-
-    doc.save('investment_portfolio.pdf')
+    const result = await window.api.exportPdf()
+    if (result === 'failed') console.error('Error exporting PDF')
   }
 
   useEffect(() => {
@@ -192,7 +172,7 @@ const Home: React.FC<Props> = ({ initialInvestments = [] }) => {
           Print to PDF
         </button>
       </div>
-      <div ref={printRef}>
+      <div>
         <h2 className="my-4">Investment Portfolio</h2>
         <div className="table-responsive">
           <table className="table table-striped table-bordered mb-4">

@@ -9,8 +9,11 @@ export interface NewsArticle {
   publishedAt: string
 }
 
+export type ExportResult = 'saved' | 'canceled' | 'failed'
+
 // What the preload script exposes to the page as window.api.
 export interface AppApi {
   getQuote(symbol: string): Promise<Result<number>>
   getNews(): Promise<Result<NewsArticle[]>>
+  exportPdf(): Promise<ExportResult>
 }
