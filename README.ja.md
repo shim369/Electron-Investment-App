@@ -7,20 +7,32 @@ Alpha Vantage から現在の株価を取得して損益を表示し、NewsAPI �
 
 | | 技術 |
 |---|---|
-| デスクトップ | Electron 33 / electron-vite / electron-builder |
-| 画面 | React 18 / React Router 6 / TypeScript / Bootstrap 5 |
-| グラフ・PDF | Chart.js(react-chartjs-2)/ jsPDF + jspdf-autotable |
+| デスクトップ | Electron 45 / electron-vite 6 / electron-builder 26 |
+| 画面 | React 18 / TypeScript / CSS、Archivo フォント(同梱) |
 | API | Alpha Vantage(株価)/ NewsAPI(ニュース) |
 
 ## 機能
 
-- **ポートフォリオの表**: 銘柄・購入価格・現在価格・目標価格・数量・購入日・損益
+- **モザイク表示**: 保有銘柄をタイルで並べ、大きさで評価額、色で損益率を表す
+- **表表示**: 銘柄・購入価格・現在価格・目標価格・数量・購入日・損益
+- **銘柄の詳細**: 合計損益と、選んだ銘柄の目標価格までの進み具合・評価額・ポートフォリオに占める割合
+- **銘柄の追加**: 入力中の銘柄がモザイクにプレビューとして出る
 - **株価の更新**: 1分ごと、またはボタンで Alpha Vantage から現在価格を取得
-- **目標価格の通知**: 目標価格に達した銘柄をアラートで知らせる
-- **月別の損益グラフ**: 購入月ごとの損益を折れ線グラフで表示
-- **PDF 出力**: ポートフォリオの表を PDF で保存
+- **目標価格の通知**: 目標価格に達した銘柄を画面の通知で知らせる
+- **購入月ごとの損益**: 購入月ごとの損益を棒グラフで表示
+- **PDF 出力**: 合計・表・グラフを A4 の PDF で保存
 - **投資ニュース**: 投資・株式市場の最新記事を一覧表示
 - 保有銘柄は `localStorage` に保存
+
+## セキュリティ
+
+- 画面はサンドボックスと contextIsolation の中で動き、Node.js は使えません。preload が画面に渡すのは `getQuote`・`getNews`・`exportPdf` だけです。
+- API キーはメインプロセスだけが持ち、通信もメインプロセスが行います。IPC はアプリ自身のページからのときだけ応えます。
+- 銘柄名は通信の前に検証し、ニュースのリンクは `https` のものだけを渡します。
+- ウィンドウはアプリ以外のページへ移りません。リンクは既定のブラウザで開き、`https` のものだけを開きます。
+- カメラ・マイク・位置情報などの権限要求と webview は拒否します。
+- Content-Security-Policy で、スクリプト・スタイル・フォント・画像はアプリ自身のものだけを許し、ビルドではインラインのコードも許しません。
+- 保存した銘柄データは読み込むときに検証します。
 
 ## 起動方法
 
@@ -52,3 +64,7 @@ npm run build:win     # Windows
 npm run build:mac     # macOS
 npm run build:linux   # Linux
 ```
+
+## フォント
+
+`src/renderer/src/assets/fonts` の Archivo フォントは SIL Open Font License 1.1 で配布されています(同じフォルダの `OFL.txt` を参照)。

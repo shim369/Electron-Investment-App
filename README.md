@@ -7,20 +7,32 @@ It fetches current prices from Alpha Vantage, shows profit and loss, and lists t
 
 | | Stack |
 |---|---|
-| Desktop | Electron 33 / electron-vite / electron-builder |
-| UI | React 18 / React Router 6 / TypeScript / Bootstrap 5 |
-| Charts and PDF | Chart.js (react-chartjs-2) / jsPDF + jspdf-autotable |
+| Desktop | Electron 45 / electron-vite 6 / electron-builder 26 |
+| UI | React 18 / TypeScript / plain CSS, Archivo font (bundled) |
 | APIs | Alpha Vantage (stock prices) / NewsAPI (news) |
 
 ## Features
 
-- **Portfolio table**: stock name, purchase price, current price, target price, quantity, purchase date and profit/loss
+- **Mosaic view**: each holding is a tile; its size shows current value and its color shows return
+- **Table view**: stock, purchase price, current price, target price, quantity, purchase date and profit/loss
+- **Holding detail**: total profit, and for the selected stock its progress towards the target price, value and share of the portfolio
+- **Add investment**: the new stock appears as a preview tile while you fill in the form
 - **Price updates**: current prices are fetched from Alpha Vantage every minute, or on demand
-- **Target price alert**: an alert is shown when a stock reaches its target price
-- **Monthly profit chart**: a line chart of profit grouped by purchase month
-- **PDF export**: save the portfolio table as a PDF
+- **Target price alert**: a notice appears when a stock reaches its target price
+- **Profit by purchase month**: a bar chart of profit grouped by purchase month
+- **PDF export**: save the total, table and chart as an A4 PDF
 - **Investment news**: the latest articles about investment and the stock market
 - Holdings are saved in `localStorage`
+
+## Security
+
+- The page runs sandboxed with context isolation and no Node.js. The preload script exposes only `getQuote`, `getNews` and `exportPdf`.
+- API keys stay in the main process, which makes the requests. IPC is answered only for the app's own page.
+- Stock symbols are checked before a request, and news links are passed on only when they are `https`.
+- The window never navigates away from the app. Links open in the default browser, and only `https` links.
+- Permission requests (camera, microphone, location and others) and webviews are refused.
+- The Content-Security-Policy allows only the app's own scripts, styles, fonts and images, with no inline code in the build.
+- Saved holdings are validated when they are loaded.
 
 ## Getting started
 
@@ -52,3 +64,7 @@ npm run build:win     # Windows
 npm run build:mac     # macOS
 npm run build:linux   # Linux
 ```
+
+## Font
+
+The Archivo font in `src/renderer/src/assets/fonts` is licensed under the SIL Open Font License 1.1 (see `OFL.txt` there).
