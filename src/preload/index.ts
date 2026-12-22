@@ -10,3 +10,8 @@ const api: AppApi = {
 }
 
 contextBridge.exposeInMainWorld('api', api)
+
+// Leave room for the macOS window buttons over the top bar (see .mac-inset in style.css).
+if (process.platform === 'darwin') {
+  window.addEventListener('DOMContentLoaded', () => document.body.classList.add('mac-inset'))
+}
