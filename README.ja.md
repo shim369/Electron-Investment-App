@@ -5,6 +5,12 @@
 Electron・React・TypeScript で作った、株のポートフォリオを管理するデスクトップアプリです。
 Alpha Vantage から現在の株価を取得して損益を表示し、NewsAPI から投資関連の最新ニュースを表示します。
 
+![モザイク表示: タイルの大きさが評価額、色が損益率](docs/screenshots/mosaic.png)
+
+| | |
+|---|---|
+| ![表表示](docs/screenshots/table.png) | ![銘柄の追加: 入力中の銘柄がプレビューのタイルとして出る](docs/screenshots/add.png) |
+
 | | 技術 |
 |---|---|
 | デスクトップ | Electron 45 / electron-vite 6 / electron-builder 26 |

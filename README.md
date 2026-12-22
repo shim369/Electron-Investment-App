@@ -5,6 +5,12 @@
 A desktop app for tracking a stock portfolio, built with Electron, React and TypeScript.
 It fetches current prices from Alpha Vantage, shows profit and loss, and lists the latest investment news from NewsAPI.
 
+![Mosaic view: tile size shows current value, color shows return](docs/screenshots/mosaic.png)
+
+| | |
+|---|---|
+| ![Table view](docs/screenshots/table.png) | ![Adding an investment: the new stock appears as a preview tile](docs/screenshots/add.png) |
+
 | | Stack |
 |---|---|
 | Desktop | Electron 45 / electron-vite 6 / electron-builder 26 |
