@@ -50,8 +50,12 @@ function openExternal(url: string): void {
 
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
-    width: 900,
-    height: 670,
+    width: 1280,
+    height: 860,
+    minWidth: 720,
+    minHeight: 600,
+    backgroundColor: '#ffffff',
+    title: 'Investment Tracker',
     show: false,
     autoHideMenuBar: true,
     ...(process.platform === 'linux' ? { icon } : {}),

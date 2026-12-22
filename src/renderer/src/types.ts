@@ -1,8 +1,10 @@
 export interface Investment {
+  id: string
   name: string
   purchasePrice: number
   currentPrice: number
   amount: number
-  purchaseDate: Date
+  /** YYYY-MM-DD */
+  purchaseDate: string
   targetPrice?: number
 }
