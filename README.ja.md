@@ -14,7 +14,7 @@ Alpha Vantage から現在の株価を取得して損益を表示し、NewsAPI �
 | | 技術 |
 |---|---|
 | デスクトップ | Electron 45 / electron-vite 6 / electron-builder 26 |
-| 画面 | React 18 / TypeScript / CSS、Archivo フォント(同梱) |
+| 画面 | React 19 / TypeScript 6 / CSS、Archivo フォント(同梱) |
 | API | Alpha Vantage(株価)/ NewsAPI(ニュース) |
 
 ## 機能

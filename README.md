@@ -14,7 +14,7 @@ It fetches current prices from Alpha Vantage, shows profit and loss, and lists t
 | | Stack |
 |---|---|
 | Desktop | Electron 45 / electron-vite 6 / electron-builder 26 |
-| UI | React 18 / TypeScript / plain CSS, Archivo font (bundled) |
+| UI | React 19 / TypeScript 6 / plain CSS, Archivo font (bundled) |
 | APIs | Alpha Vantage (stock prices) / NewsAPI (news) |
 
 ## Features
