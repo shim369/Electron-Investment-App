@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, type ReactElement } from 'react'
 import type { Investment } from '../types'
 import { money, percent } from '../lib/format'
 import { rate, returnClass, value } from '../lib/portfolio'
@@ -13,7 +13,13 @@ interface Props {
   onSelect: (id: string) => void
 }
 
-export default function Mosaic({ items, draft, selectedId, hidden, onSelect }: Props): JSX.Element {
+export default function Mosaic({
+  items,
+  draft,
+  selectedId,
+  hidden,
+  onSelect
+}: Props): ReactElement {
   const box = useRef<HTMLDivElement>(null)
   const { width, height } = useSize(box)
 

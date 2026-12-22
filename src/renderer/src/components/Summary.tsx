@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactElement } from 'react'
 import type { Investment } from '../types'
 import { dateText, money, num, percent, signed } from '../lib/format'
 import { cost, profit, sum, value } from '../lib/portfolio'
@@ -36,7 +36,7 @@ function useCountUp(target: number): number {
   return shown
 }
 
-function Detail({ item, items }: { item: Investment; items: Investment[] }): JSX.Element {
+function Detail({ item, items }: { item: Investment; items: Investment[] }): ReactElement {
   const hasTarget = (item.targetPrice ?? 0) > 0
   const target = item.targetPrice ?? 0
   let now = `Now ${money(item.currentPrice)}`
@@ -91,7 +91,7 @@ function Detail({ item, items }: { item: Investment; items: Investment[] }): JSX
   )
 }
 
-export default function Summary({ items, selected, showLegend }: Props): JSX.Element {
+export default function Summary({ items, selected, showLegend }: Props): ReactElement {
   const total = sum(items, profit)
   const invested = sum(items, cost)
   const shown = useCountUp(total)

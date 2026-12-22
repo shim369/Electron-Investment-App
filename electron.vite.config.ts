@@ -23,6 +23,8 @@ export default defineConfig({
         '@renderer': resolve('src/renderer/src')
       }
     },
-    plugins: [react(), devCsp()]
+    plugins: [react(), devCsp()],
+    // electron-vite leaves code unminified by default, and React 19 ships unminified builds.
+    build: { minify: true }
   }
 })

@@ -4,7 +4,8 @@ import {
   useState,
   type ChangeEvent,
   type FormEvent,
-  type KeyboardEvent
+  type KeyboardEvent,
+  type ReactElement
 } from 'react'
 import type { Investment } from '../types'
 import { today } from '../lib/format'
@@ -30,7 +31,7 @@ interface Props {
   onCancel: () => void
 }
 
-export default function AddForm({ onDraft, onAdd, onCancel }: Props): JSX.Element {
+export default function AddForm({ onDraft, onAdd, onCancel }: Props): ReactElement {
   // The preview tile and the added holding share this id, so the tile stays in place.
   const id = useRef(crypto.randomUUID())
   const [values, setValues] = useState<Values>(() => ({
@@ -162,7 +163,7 @@ export default function AddForm({ onDraft, onAdd, onCancel }: Props): JSX.Elemen
     'aria-invalid': errors[name] ? true : undefined
   })
 
-  const error = (name: Field): JSX.Element => (
+  const error = (name: Field): ReactElement => (
     <p className="error" id={`${name}Error`}>
       {errors[name]}
     </p>

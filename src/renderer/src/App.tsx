@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react'
 import type { Investment } from './types'
 import { clockText, money } from './lib/format'
 import { value } from './lib/portfolio'
@@ -19,7 +19,7 @@ const UPDATE_EVERY_MS = 60 * 60_000
 const largest = (items: Investment[]): string | null =>
   [...items].sort((a, b) => value(b) - value(a))[0]?.id ?? null
 
-export default function App(): JSX.Element {
+export default function App(): ReactElement {
   const [items, setItems] = useState<Investment[]>(loadInvestments)
   const [selectedId, setSelectedId] = useState<string | null>(() => largest(items))
   const [table, setTable] = useState(false)

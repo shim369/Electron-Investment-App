@@ -6,7 +6,7 @@ export interface Size {
 }
 
 /** The element's size, kept up to date as it changes. */
-export function useSize(ref: RefObject<HTMLElement>): Size {
+export function useSize(ref: RefObject<HTMLElement | null>): Size {
   const [size, setSize] = useState<Size>({ width: 0, height: 0 })
   useLayoutEffect(() => {
     const node = ref.current

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactElement } from 'react'
 import type { NewsArticle } from '../../../shared/api'
 import { newsError } from '../lib/messages'
 
@@ -23,7 +23,7 @@ const isHttps = (url: string): boolean => {
   }
 }
 
-export default function NewsList(): JSX.Element {
+export default function NewsList(): ReactElement {
   const [articles, setArticles] = useState<NewsArticle[] | null>(null)
   const [error, setError] = useState('')
 

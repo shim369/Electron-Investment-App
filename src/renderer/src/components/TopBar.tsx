@@ -1,18 +1,18 @@
-import type { RefObject } from 'react'
+import type { RefObject, ReactElement } from 'react'
 
 interface Props {
   status: string
   table: boolean
   updating: boolean
   exporting: boolean
-  addButtonRef: RefObject<HTMLButtonElement>
+  addButtonRef: RefObject<HTMLButtonElement | null>
   onToggleView: () => void
   onUpdatePrices: () => void
   onExportPdf: () => void
   onAdd: () => void
 }
 
-export default function TopBar(props: Props): JSX.Element {
+export default function TopBar(props: Props): ReactElement {
   return (
     <header className="topbar">
       <h1 className="topbar__title">Investment Tracker</h1>

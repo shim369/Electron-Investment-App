@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react'
 import type { Investment } from '../types'
 import { num, signed } from '../lib/format'
 import { monthlyData } from '../lib/portfolio'
@@ -11,7 +11,7 @@ const tick = (v: number): string =>
   '$' +
   (Math.abs(v) >= 1000 ? `${+(Math.abs(v) / 1000).toFixed(1)}k` : +Math.abs(v).toFixed(2))
 
-export default function MonthlyChart({ items }: { items: Investment[] }): JSX.Element {
+export default function MonthlyChart({ items }: { items: Investment[] }): ReactElement {
   const box = useRef<HTMLDivElement>(null)
   const { width: w, height: h } = useSize(box)
   const data = useMemo(() => monthlyData(items), [items])
@@ -48,7 +48,7 @@ export default function MonthlyChart({ items }: { items: Investment[] }): JSX.El
   const bar = Math.min(44, slot * 0.6)
   const every = Math.ceil(34 / slot)
 
-  const grid: JSX.Element[] = []
+  const grid: ReactElement[] = []
   for (let n = Math.ceil(low / step); n * step <= high; n++) {
     const v = n * step
     grid.push(

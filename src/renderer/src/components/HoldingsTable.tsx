@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import type { Investment } from '../types'
 import { dateText, money, signed } from '../lib/format'
 import { profit, sum } from '../lib/portfolio'
@@ -9,7 +10,12 @@ interface Props {
   onSelect: (id: string) => void
 }
 
-export default function HoldingsTable({ items, selectedId, hidden, onSelect }: Props): JSX.Element {
+export default function HoldingsTable({
+  items,
+  selectedId,
+  hidden,
+  onSelect
+}: Props): ReactElement {
   return (
     <div className="table-wrap" hidden={hidden}>
       <table>
