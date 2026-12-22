@@ -17,7 +17,7 @@ It fetches current prices from Alpha Vantage, shows profit and loss, and lists t
 - **Table view**: stock, purchase price, current price, target price, quantity, purchase date and profit/loss
 - **Holding detail**: total profit, and for the selected stock its progress towards the target price, value and share of the portfolio
 - **Add investment**: the new stock appears as a preview tile while you fill in the form
-- **Price updates**: current prices are fetched from Alpha Vantage every minute, or on demand
+- **Price updates**: current prices are fetched from Alpha Vantage every hour, or on demand (the free key allows 25 requests a day)
 - **Target price alert**: a notice appears when a stock reaches its target price
 - **Profit by purchase month**: a bar chart of profit grouped by purchase month
 - **PDF export**: save the total, table and chart as an A4 PDF

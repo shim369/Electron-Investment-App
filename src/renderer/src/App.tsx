@@ -13,7 +13,8 @@ import MonthlyChart from './components/MonthlyChart'
 import NewsList from './components/NewsList'
 import Toasts, { type Toast } from './components/Toasts'
 
-const UPDATE_EVERY_MS = 60_000
+// Once an hour: the free Alpha Vantage key allows only 25 requests a day.
+const UPDATE_EVERY_MS = 60 * 60_000
 
 const largest = (items: Investment[]): string | null =>
   [...items].sort((a, b) => value(b) - value(a))[0]?.id ?? null
