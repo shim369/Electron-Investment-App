@@ -31,37 +31,61 @@ async function getJson(url: URL, headers: Record<string, string> = {}): Promise<
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
+// The free Alpha Vantage key allows 1 request a second and 25 a day, so quotes
+// go out one at a time, and a symbol asked for again within a minute is answered
+// from the last result.
+const QUOTE_GAP_MS = 1_100
+const QUOTE_FRESH_MS = 60_000
+const quotes = new Map<string, { price: number; at: number }>()
+let queue: Promise<unknown> = Promise.resolve()
+let lastRequestAt = 0
+
+function inTurn<T>(task: () => Promise<T>): Promise<T> {
+  const run = queue.then(async () => {
+    const wait = lastRequestAt + QUOTE_GAP_MS - Date.now()
+    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait))
+    lastRequestAt = Date.now()
+    return task()
+  })
+  queue = run.catch(() => undefined)
+  return run
+}
+
 export async function getQuote(input: unknown): Promise<Result<number>> {
   const symbol = normalizeSymbol(input)
   if (!symbol) return { ok: false, error: 'invalid-symbol' }
   if (!ALPHA_VANTAGE_API_KEY) return { ok: false, error: 'no-api-key' }
 
-  const url = new URL('https://www.alphavantage.co/query')
-  url.search = new URLSearchParams({
-    function: 'TIME_SERIES_INTRADAY',
-    symbol,
-    interval: '5min',
-    apikey: ALPHA_VANTAGE_API_KEY
-  }).toString()
+  return inTurn(async (): Promise<Result<number>> => {
+    const cached = quotes.get(symbol)
+    if (cached && Date.now() - cached.at < QUOTE_FRESH_MS) return { ok: true, value: cached.price }
 
-  try {
-    const data = await getJson(url)
-    if (!isRecord(data)) return { ok: false, error: 'network' }
-    // Alpha Vantage answers 200 with a "Note" or "Information" when the quota is used up.
-    if ('Note' in data || 'Information' in data) return { ok: false, error: 'rate-limited' }
-    const series = data['Time Series (5min)']
-    if (!isRecord(series)) return { ok: false, error: 'not-found' }
-    const latest = Object.keys(series).sort().at(-1)
-    const bar = latest ? series[latest] : undefined
-    const price = isRecord(bar) ? Number(bar['4. close']) : NaN
-    if (!Number.isFinite(price) || price <= 0) return { ok: false, error: 'not-found' }
-    return { ok: true, value: price }
-  } catch (error) {
-    return {
-      ok: false,
-      error: error instanceof Error && error.message === 'rate-limited' ? 'rate-limited' : 'network'
+    // GLOBAL_QUOTE is open to free keys; the intraday series is premium only.
+    const url = new URL('https://www.alphavantage.co/query')
+    url.search = new URLSearchParams({
+      function: 'GLOBAL_QUOTE',
+      symbol,
+      apikey: ALPHA_VANTAGE_API_KEY
+    }).toString()
+
+    try {
+      const data = await getJson(url)
+      if (!isRecord(data)) return { ok: false, error: 'network' }
+      // Alpha Vantage answers 200 with a "Note" or "Information" when the quota is used up.
+      if ('Note' in data || 'Information' in data) return { ok: false, error: 'rate-limited' }
+      const quote = data['Global Quote']
+      const price = isRecord(quote) ? Number(quote['05. price']) : NaN
+      if (!Number.isFinite(price) || price <= 0) return { ok: false, error: 'not-found' }
+      quotes.set(symbol, { price, at: Date.now() })
+      return { ok: true, value: price }
+    } catch (error) {
+      return {
+        ok: false,
+        error:
+          error instanceof Error && error.message === 'rate-limited' ? 'rate-limited' : 'network'
+      }
     }
-  }
+  })
 }
 
 export async function getNews(): Promise<Result<NewsArticle[]>> {
